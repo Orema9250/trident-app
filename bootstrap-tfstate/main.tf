@@ -42,12 +42,12 @@ resource "aws_s3_bucket_versioning" "tfstate" {
 resource "aws_cloudtrail" "tfstate" {
   depends_on = [aws_s3_bucket_policy.tfstate]
 
-  name                          = "example"
+  name                          = "api_trail"
   s3_bucket_name                = aws_s3_bucket.tfstate_bucket.id
   s3_key_prefix                 = "prefix"
   include_global_service_events = false
 }
-data "aws_iam_policy_document" "example" {
+data "aws_iam_policy_document" "cloudtrail" {
   statement {
     sid    = "AWSCloudTrailAclCheck"
     effect = "Allow"
@@ -62,7 +62,7 @@ data "aws_iam_policy_document" "example" {
     condition {
       test     = "StringEquals"
       variable = "aws:SourceArn"
-      values   = ["arn:${data.aws_partition.current.partition}:cloudtrail:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:trail/example"]
+      values   = ["arn:${data.aws_partition.current.partition}:cloudtrail:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:trail/api_trail"]
     }
   }
 
@@ -86,14 +86,14 @@ data "aws_iam_policy_document" "example" {
     condition {
       test     = "StringEquals"
       variable = "aws:SourceArn"
-      values   = ["arn:${data.aws_partition.current.partition}:cloudtrail:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:trail/example"]
+      values   = ["arn:${data.aws_partition.current.partition}:cloudtrail:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:trail/api_trail"]
     }
   }
 }
 
 resource "aws_s3_bucket_policy" "tfstate" {
   bucket = aws_s3_bucket.tfstate_bucket.id
-  policy = data.aws_iam_policy_document.example.json
+  policy = data.aws_iam_policy_document.cloudtrail.json
 }
 
 data "aws_caller_identity" "current" {}
